@@ -1,0 +1,39 @@
+services:
+
+  db:
+    image: mysql:8.3
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    ports:
+      - "3307:3306"
+    volumes:
+      - data:/var/lib/mysql
+     
+
+  phpmyadmin:
+    image: phpmyadmin
+    restart: always
+    ports:
+      - 8080:80
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: root
+    depends_on:
+      - db
+
+  apache:
+    build: .
+    image: php:8.2-apache
+    container_name: apache-app
+    ports:
+      - 8081:80
+    volumes:
+     - ./src:/var/www/html
+
+volumes:
+  data:
